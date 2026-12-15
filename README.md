@@ -1,10 +1,10 @@
-[pi-cmd-btw](https://github.com/k03mad/pi-cmd-btw) · **`pi-cmd-context`** · [pi-tool-todo](https://github.com/k03mad/pi-tool-todo) · [pi-ui-edit](https://github.com/k03mad/pi-ui-edit)
+[pi-cmd-btw](https://github.com/k03mad/pi-cmd-btw) · **`pi-cmd-context`** · [pi-tool-background](https://github.com/k03mad/pi-tool-background) · [pi-tool-todo](https://github.com/k03mad/pi-tool-todo) · [pi-ui-edit](https://github.com/k03mad/pi-ui-edit)
 
 # Pi Cmd Context
 
 See what’s filling your [Pi](https://pi.dev) context window, from system instructions and skills down to individual tool calls and results.
 
-![Pi’s context panel with Tool results expanded to show token estimates for read and bash](./screenshot.png)
+![Pi’s context panel at 53.1% usage with read results expanded to show token estimates for six files](./screenshot.png)
 
 ## Install
 
