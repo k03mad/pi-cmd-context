@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-cmd-context",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Explore context usage and token estimates in the Pi coding agent",
   "keywords": [
     "context",
@@ -50,6 +50,6 @@
     "extensions": [
       "./index.ts"
     ],
-    "image": "https://raw.githubusercontent.com/k03mad/pi-cmd-context/master/screenshot.png"
+    "image": "https://raw.githubusercontent.com/k03mad/pi-cmd-context/master/screenshot.svg"
   }
 }
