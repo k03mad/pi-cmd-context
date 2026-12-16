@@ -1,5 +1,7 @@
 # Demo
 
-With [Pi](https://pi.dev) on your PATH, run `./demo/run.sh` from the repository root. The preview uses a temporary Pi profile and sample data. No model request is needed.
+```bash
+./demo/run.sh
+```
 
-The context panel opens with sample token counts and the read results expanded. Close the panel with `Esc`, then press `Ctrl+D` to exit.
+The context panel opens with read results expanded. Press `Esc` to close it, then `Ctrl+D` to exit.
