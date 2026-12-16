@@ -1,13 +1,13 @@
-# Pi Cmd Context
-
-See what’s filling your [Pi](https://pi.dev) context window, from system instructions and skills down to individual tool calls and results.
-
 <p align="center">
   <a href="https://github.com/k03mad/pi-cmd-btw">btw</a> · <strong><code>context</code></strong>
   │ <a href="https://github.com/k03mad/pi-tool-background">background</a> · <a href="https://github.com/k03mad/pi-tool-recall">recall</a> · <a href="https://github.com/k03mad/pi-tool-todo">todo</a>
   │ <a href="https://github.com/k03mad/pi-ui-bell">bell</a> · <a href="https://github.com/k03mad/pi-ui-edit">edit</a> · <a href="https://github.com/k03mad/pi-ui-timer">timer</a>
   │ <a href="https://github.com/k03mad/pi-session-name">session-name</a>
 </p>
+
+# Pi Cmd Context
+
+See what’s filling your [Pi](https://pi.dev) context window, from system instructions and skills down to individual tool calls and results.
 
 ![Pi’s context panel at 53.1% usage with read results expanded to show token estimates for six files](./screenshot.png)
 
