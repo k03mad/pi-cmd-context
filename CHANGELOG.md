@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.2]
+
+### Changed
+
+- Updated development dependencies and added an explicit return type to the context panel’s `invalidate` method.
+
 ## [0.1.1]
 
 ### Added

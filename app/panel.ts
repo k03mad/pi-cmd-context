@@ -253,7 +253,7 @@ export default (
   return {
     render,
     handleInput,
-    invalidate() {
+    invalidate(): void {
       // Every render uses the current theme and terminal size.
     },
   };
