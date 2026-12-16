@@ -61,49 +61,6 @@ const usageColor = (ratio: number): ThemeColor => {
 
 const fit = (text: string, width: number): string => truncateToWidth(text, width, '…', true);
 
-const renderRow = (
-  row: Row,
-  selected: boolean,
-  expanded: boolean,
-  total: number,
-  width: number,
-  theme: Theme,
-): string => {
-  const {node, depth} = row;
-  const fraction = node.tokens / total;
-  const percent = fraction < 0.001 ? '<0.1%' : `${(100 * fraction).toFixed(1)}%`;
-
-  const values =
-    format(node.tokens).padStart(7) + (width >= 32 ? theme.fg('dim', percent.padStart(8)) : '');
-
-  const barWidth = depth || width < 46 ? 0 : Math.min(22, width - 39);
-  const units = Math.round(barWidth * fraction * 8);
-
-  const bar = ('█'.repeat(Math.floor(units / 8)) + ' ▏▎▍▌▋▊▉'.charAt(units % 8))
-    .slice(0, barWidth)
-    .padEnd(barWidth);
-
-  const arrow = expanded ? '▾ ' : '▸ ';
-  const marker = node.children.size > 0 ? arrow : '  ';
-  const prefix = (selected ? '› ' : '  ') + '  '.repeat(depth) + marker;
-  const available = Math.max(1, width - prefix.length - barWidth - visibleWidth(values) - 1);
-  let {label} = node;
-
-  if (node.children.size > 0 && width >= 40) {
-    label += ` (${node.children.size})`;
-  }
-
-  if ((label.includes('/') || label.includes(path.sep)) && visibleWidth(label) > available) {
-    label = `…${sliceByColumn(label, visibleWidth(label) - available + 1, available - 1, true)}`;
-  }
-
-  const name = prefix + fit(label, available + 1);
-  const inactive = depth ? theme.fg('muted', name) : name;
-  const title = selected ? theme.fg('accent', theme.bold(name)) : inactive;
-
-  return title + theme.fg('accent', bar) + values;
-};
-
 export default (
   stats: Stats,
   tui: TUI,
@@ -118,6 +75,42 @@ export default (
   let pageSize = 1;
   const dim = (text: string): string => theme.fg('dim', text);
   const border = (text: string): string => theme.fg('border', text);
+
+  const renderRow = (row: Row, width: number): string => {
+    const {node, depth} = row;
+    const active = row === rows[selected];
+    const fraction = node.tokens / root.tokens;
+    const percent = fraction < 0.001 ? '<0.1%' : `${(100 * fraction).toFixed(1)}%`;
+
+    const values = format(node.tokens).padStart(7) + (width >= 32 ? dim(percent.padStart(8)) : '');
+
+    const barWidth = depth || width < 46 ? 0 : Math.min(22, width - 39);
+    const units = Math.round(barWidth * fraction * 8);
+
+    const bar = ('█'.repeat(Math.floor(units / 8)) + ' ▏▎▍▌▋▊▉'.charAt(units % 8))
+      .slice(0, barWidth)
+      .padEnd(barWidth);
+
+    const arrow = expanded.has(node) ? '▾ ' : '▸ ';
+    const marker = node.children.size > 0 ? arrow : '  ';
+    const prefix = (active ? '› ' : '  ') + '  '.repeat(depth) + marker;
+    const available = Math.max(1, width - prefix.length - barWidth - visibleWidth(values) - 1);
+    let {label} = node;
+
+    if (node.children.size > 0 && width >= 40) {
+      label += ` (${node.children.size})`;
+    }
+
+    if ((label.includes('/') || label.includes(path.sep)) && visibleWidth(label) > available) {
+      label = `…${sliceByColumn(label, visibleWidth(label) - available + 1, available - 1, true)}`;
+    }
+
+    const name = prefix + fit(label, available + 1);
+    const inactive = depth ? theme.fg('muted', name) : name;
+    const title = active ? theme.fg('accent', theme.bold(name)) : inactive;
+
+    return title + theme.fg('accent', bar) + values;
+  };
 
   const handleInput = (data: string): void => {
     const key = (action: 'up' | 'down' | 'pageUp' | 'pageDown' | 'confirm' | 'cancel'): boolean =>
@@ -217,17 +210,8 @@ export default (
       Math.min(selected - Math.floor(pageSize / 2), rows.length - pageSize),
     );
 
-    for (const [index, row] of rows.slice(start, start + pageSize).entries()) {
-      lines.push(
-        renderRow(
-          row,
-          start + index === selected,
-          expanded.has(row.node),
-          root.tokens,
-          inner,
-          theme,
-        ),
-      );
+    for (const row of rows.slice(start, start + pageSize)) {
+      lines.push(renderRow(row, inner));
     }
 
     if (rows.length === 0) {

@@ -25,13 +25,13 @@ export interface Stats {
   untilCompact: number | null;
 }
 
-const entry = (label: string): Entry => ({
+export const entry = (label: string): Entry => ({
   label: replaceControlCharacters(stripTerminalSequences(label)).replaceAll(/\s+/gu, ' ').trim(),
   tokens: 0,
   children: new Map(),
 });
 
-const add = (root: Entry, tokens: number, ...labels: string[]): void => {
+export const add = (root: Entry, tokens: number, ...labels: string[]): void => {
   if (!tokens) {
     return;
   }
@@ -158,20 +158,17 @@ const addConversation = (
       continue;
     }
 
-    let tokens = estimateTokens(message);
+    let input = message;
 
     if ('content' in message && Array.isArray(message.content)) {
-      const count = message.content.filter(part => part.type === 'image').length;
-
-      if (count > 0 && blockImages) {
-        tokens = estimateTokens({
-          ...message,
-          content: message.content.filter(part => part.type !== 'image'),
-        });
+      if (blockImages) {
+        input = {...message, content: message.content.filter(part => part.type !== 'image')};
       } else {
-        images += count;
+        images += message.content.filter(part => part.type === 'image').length;
       }
     }
+
+    const tokens = estimateTokens(input);
 
     switch (message.role) {
       case 'toolResult': {

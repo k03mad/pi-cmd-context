@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3]
+
+### Changed
+
+- `/context` now estimates tokens only once for messages with blocked images.
+- Simplified how the context panel renders and highlights rows.
+
 ## [0.1.2]
 
 ### Changed

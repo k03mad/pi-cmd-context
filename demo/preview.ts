@@ -1,37 +1,30 @@
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
-import type {Entry} from '../app/context.ts';
+import {add, entry} from '../app/context.ts';
 import panel from '../app/panel.ts';
 
-const entry = (label: string, value: number | Entry[]): Entry => {
-  const children = typeof value === 'number' ? [] : value;
-
-  const tokens =
-    typeof value === 'number' ? value : children.reduce((sum, item) => sum + item.tokens, 0);
-
-  return {label, tokens, children: new Map(children.map(item => [item.label, item]))};
-};
-
-const root = entry('Context', [
-  entry('Tool results', [
-    entry('read', [
-      entry('#3 · src/auth/session.ts', 11_680),
-      entry('#5 · tests/auth/login.test.ts', 10_240),
-      entry('#2 · src/routes/login.ts', 8350),
-      entry('#8 · src/auth/tokens.ts', 7620),
-      entry('#1 · src/server.ts', 5240),
-      entry('#6 · src/db/users.ts', 3840),
-    ]),
-    entry('bash', [entry('#7 · npm', 11_400), entry('#4 · git', 5170)]),
-  ]),
-  entry('Thinking', 39_940),
-  entry('Assistant', 33_140),
-  entry('Tool calls', [entry('edit', 20_740), entry('read', 440), entry('bash', 220)]),
-  entry('Summary', [entry('Compaction', 17_920)]),
-  entry('System prompt', [entry('AGENTS.md', 11_320), entry('Pi & extensions', 4270)]),
-  entry('User messages', 7940),
-  entry('Tools', [entry('read', 620), entry('edit', 670), entry('bash', 570), entry('write', 480)]),
-]);
+const root = entry('Context');
+add(root, 11_680, 'Tool results', 'read', '#3 · src/auth/session.ts');
+add(root, 10_240, 'Tool results', 'read', '#5 · tests/auth/login.test.ts');
+add(root, 8350, 'Tool results', 'read', '#2 · src/routes/login.ts');
+add(root, 7620, 'Tool results', 'read', '#8 · src/auth/tokens.ts');
+add(root, 5240, 'Tool results', 'read', '#1 · src/server.ts');
+add(root, 3840, 'Tool results', 'read', '#6 · src/db/users.ts');
+add(root, 11_400, 'Tool results', 'bash', '#7 · npm');
+add(root, 5170, 'Tool results', 'bash', '#4 · git');
+add(root, 39_940, 'Thinking');
+add(root, 33_140, 'Assistant');
+add(root, 20_740, 'Tool calls', 'edit');
+add(root, 440, 'Tool calls', 'read');
+add(root, 220, 'Tool calls', 'bash');
+add(root, 17_920, 'Summary', 'Compaction');
+add(root, 11_320, 'System prompt', 'AGENTS.md');
+add(root, 4270, 'System prompt', 'Pi & extensions');
+add(root, 7940, 'User messages');
+add(root, 620, 'Tools', 'read');
+add(root, 670, 'Tools', 'edit');
+add(root, 570, 'Tools', 'bash');
+add(root, 480, 'Tools', 'write');
 
 export default (pi: ExtensionAPI): void => {
   pi.on('session_start', (_event, ctx) => {
