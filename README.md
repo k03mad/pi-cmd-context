@@ -11,7 +11,7 @@
 
 See what’s filling your [Pi](https://pi.dev) context window.
 
-![Pi’s context panel at 53.1% usage with read results expanded to show token estimates for six files](./screenshot.svg)
+![Pi’s context panel at 53.1% usage with read results expanded to show token estimates for two files](./screenshot.svg)
 
 ## Install
 
