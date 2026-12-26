@@ -165,7 +165,7 @@ export default (
     const height = tui.terminal.rows;
 
     if (width < 18 || height < 6) {
-      return [truncateToWidth('Esc close · Context', width)];
+      return [truncateToWidth('Esc close · Context', width, dim('…'))];
     }
 
     const inner = width - 4;

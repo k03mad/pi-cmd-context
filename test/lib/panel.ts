@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 
-import {visibleWidth, type Component} from '@earendil-works/pi-tui';
+import {stripTerminalSequences, visibleWidth, type Component} from '@earendil-works/pi-tui';
 
 import {add, entry, type Stats} from '../../app/lib/context.ts';
 import panel, {format, visibleRows} from '../../app/lib/panel.ts';
@@ -160,6 +160,12 @@ test('restores the first page after paging back', () => {
   paged.handleInput?.('pageUp');
 
   assert.equal(page(), first);
+});
+
+test('shortens the close hint with a single ellipsis on very narrow screens', () => {
+  const [hint = ''] = build({}).render(16);
+
+  assert.equal(stripTerminalSequences(hint), 'Esc close · Con…');
 });
 
 test('shows the compact header on narrow screens', () => {

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.9]
+
+### Changed
+
+- On narrow screens, the shortened `/context` close hint now ends with a single dim ellipsis (`…`).
+
 ## [0.1.8]
 
 ### Changed
