@@ -31,8 +31,12 @@ test('only opens a panel in TUI mode, otherwise uses notifications when availabl
   await cmd.handler('', {});
   assert.equal(notify.mock.callCount(), 0);
   await cmd.handler('', {...ctx, hasUI: true, mode: 'rpc'});
+  assert.equal(notify.mock.callCount(), 1);
+  assert.equal(custom.mock.callCount(), 0);
   assert.match(notify.mock.calls[0]?.arguments[0], /System prompt/u);
   await cmd.handler('', {...ctx, hasUI: true, mode: 'tui'});
+  assert.equal(notify.mock.callCount(), 1);
+  assert.equal(custom.mock.callCount(), 1);
   const [create, opts] = custom.mock.calls[0]?.arguments ?? [];
   assert.equal(opts.overlay, true);
   assert.equal(typeof create({}, {}, {}, t.mock.fn()).render, 'function');

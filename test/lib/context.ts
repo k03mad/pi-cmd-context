@@ -59,6 +59,36 @@ test('attributes only included files, skills and active non-hidden tools, using 
   assert.equal(stats.untilCompact, 500);
 });
 
+const measure = (content: string, skill: string): {file: number; skills: number; rest: number} => {
+  const stats = inspect(
+    [],
+    {},
+    {
+      getSystemPromptOptions: () => ({contextFiles: [{path: 'local', content}]}),
+      getSystemPrompt: () =>
+        `system<project_instructions path="local">\n${content}\n</project_instructions><available_skills><skill><name>A</name>${skill}</skill></available_skills>`,
+    },
+  );
+
+  const system = stats.root.children.get('System prompt')?.children;
+  const file = system?.get('local');
+  const skills = system?.get('Skills');
+  const rest = system?.get('Pi & extensions');
+  assert.ok(file && skills && rest);
+  return {file: file.tokens, skills: skills.tokens, rest: rest.tokens};
+};
+
+test('counts file and skill contents only in their own prompt sections', () => {
+  const large = 'extra '.repeat(200);
+  const base = measure('file', 'skill');
+  const file = measure(large, 'skill');
+  const skill = measure('file', large);
+  assert.ok(file.file > base.file);
+  assert.ok(skill.skills > base.skills);
+  assert.equal(file.rest, base.rest);
+  assert.equal(skill.rest, base.rest);
+});
+
 test('links results with calls without exposing command arguments and accounts for images and summaries', () => {
   const calls = [
     {path: '/project/file', offset: 3},
@@ -73,11 +103,11 @@ test('links results with calls without exposing command arguments and accounts f
       role: 'assistant',
       content: [...calls, {type: 'text', text: 'Hi'}, {type: 'thinking', thinking: 'Think'}],
     },
-    ...['0', 'missing'].map(toolCallId => ({
+    ...['1', '0', 'missing'].map(toolCallId => ({
       role: 'toolResult',
       toolCallId,
       toolName: 'tool',
-      content: [{type: 'text', text: 'Result'}],
+      content: [{type: 'text', text: toolCallId === '1' ? 'long '.repeat(100) : 'Result'}],
     })),
     {
       role: 'user',
@@ -102,7 +132,10 @@ test('links results with calls without exposing command arguments and accounts f
   const labels = children.get('Tool calls')?.children.get('tool')?.children;
   assert.ok(labels);
   assert.deepEqual([...labels.keys()], ['#1 · file:3', '#2 · local', '#3 · git', '#4']);
-  assert.ok(children.get('Tool results')?.children.get('tool')?.children.has('Other'));
+  const results = children.get('Tool results')?.children.get('tool')?.children;
+  assert.ok(results);
+  assert.deepEqual(new Set(results.keys()), new Set(['#1 · file:3', '#2 · local', 'Other']));
+  assert.ok((results.get('#2 · local')?.tokens ?? 0) > (results.get('#1 · file:3')?.tokens ?? 0));
 
   for (const name of [
     'User messages',

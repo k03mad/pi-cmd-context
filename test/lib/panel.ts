@@ -96,10 +96,19 @@ test('adapts to terminal size, unknown context limits and disabled compaction', 
     for (const width of [18, 30, 39, 50, 68]) {
       assert.ok(view.render(width).every(line => visibleWidth(line) <= width));
     }
-
-    view.handleInput?.('pageDown');
-    assert.match(view.render(64).join(''), /\/30/u);
   }
+
+  const paged = build({root}, 10);
+  const page = (): string => paged.render(64).join('\n');
+  const first = page();
+  assert.match(first, /\b1\/30/u);
+  assert.match(first, /› .*line 29/u);
+  paged.handleInput?.('pageDown');
+  const second = page();
+  assert.match(second, /\b3\/30/u);
+  assert.match(second, /› .*line 27/u);
+  paged.handleInput?.('pageUp');
+  assert.equal(page(), first);
 
   assert.match(build({}).render(31).join(''), /to compact/u);
   const oversized = build({used: 10_000_000, limit: 1});
