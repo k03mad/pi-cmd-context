@@ -22,7 +22,7 @@ const inspect = (messages: unknown[], settings: object = {}, extra: object = {})
     } as unknown as ExtensionCommandContext,
   );
 
-test('attributes only included files, skills and active non-hidden tools, using model-specific reserves', () => {
+const inspectPrompt = (): Stats => {
   const files = ['/project/a', '/other/a', '/project', '/', 'local', 'missing'].map(path => ({
     path,
     content: 'instructions',
@@ -44,7 +44,14 @@ test('attributes only included files, skills and active non-hidden tools, using 
     },
   );
 
+  return stats;
+};
+
+test('attributes only included files and skills to the system prompt', () => {
+  const stats = inspectPrompt();
+
   const system = stats.root.children.get('System prompt')?.children;
+
   assert.ok(system);
 
   assert.deepEqual(
@@ -53,7 +60,17 @@ test('attributes only included files, skills and active non-hidden tools, using 
   );
 
   assert.ok(system.get('Skills')?.children.has('skill A'));
+});
+
+test('counts only visible active tools', () => {
+  const stats = inspectPrompt();
+
   assert.deepEqual([...(stats.root.children.get('Tools')?.children.keys() ?? [])], ['read']);
+});
+
+test('reserves model-specific space before compaction', () => {
+  const stats = inspectPrompt();
+
   assert.equal(stats.source, 'Pi');
   assert.equal(stats.free, 600);
   assert.equal(stats.untilCompact, 500);
@@ -78,18 +95,27 @@ const measure = (content: string, skill: string): {file: number; skills: number;
   return {file: file.tokens, skills: skills.tokens, rest: rest.tokens};
 };
 
-test('counts file and skill contents only in their own prompt sections', () => {
+test('isolates file contents from other prompt sections', () => {
   const large = 'extra '.repeat(200);
   const base = measure('file', 'skill');
+
   const file = measure(large, 'skill');
-  const skill = measure('file', large);
+
   assert.ok(file.file > base.file);
-  assert.ok(skill.skills > base.skills);
   assert.equal(file.rest, base.rest);
+});
+
+test('isolates skill contents from other prompt sections', () => {
+  const large = 'extra '.repeat(200);
+  const base = measure('file', 'skill');
+
+  const skill = measure('file', large);
+
+  assert.ok(skill.skills > base.skills);
   assert.equal(skill.rest, base.rest);
 });
 
-test('links results with calls without exposing command arguments and accounts for images and summaries', () => {
+const conversation = (): unknown[] => {
   const calls = [
     {path: '/project/file', offset: 3},
     {path: 'local'},
@@ -123,19 +149,41 @@ test('links results with calls without exposing command arguments and accounts f
     {role: 'unknown'},
   ];
 
+  return messages;
+};
+
+test('estimates total usage when Pi has no measurements', () => {
+  const messages = conversation();
+
   const stats = inspect(messages);
-  const {children} = stats.root;
+
   assert.equal(stats.images, 1);
   assert.equal(stats.used, stats.root.tokens);
   assert.equal(stats.source, 'Est.');
   assert.equal(stats.free, 0);
+});
+
+test('links results to calls without exposing arguments', () => {
+  const messages = conversation();
+  const stats = inspect(messages);
+  const {children} = stats.root;
+
   const labels = children.get('Tool calls')?.children.get('tool')?.children;
+
   assert.ok(labels);
   assert.deepEqual([...labels.keys()], ['#1 · file:3', '#2 · local', '#3 · git', '#4']);
+
   const results = children.get('Tool results')?.children.get('tool')?.children;
+
   assert.ok(results);
   assert.deepEqual(new Set(results.keys()), new Set(['#1 · file:3', '#2 · local', 'Other']));
   assert.ok((results.get('#2 · local')?.tokens ?? 0) > (results.get('#1 · file:3')?.tokens ?? 0));
+});
+
+test('accounts for each message category', () => {
+  const messages = conversation();
+  const stats = inspect(messages);
+  const {children} = stats.root;
 
   for (const name of [
     'User messages',
@@ -147,6 +195,11 @@ test('links results with calls without exposing command arguments and accounts f
   ]) {
     assert.ok(children.has(name), name);
   }
+});
+
+test('excludes blocked images from context usage', () => {
+  const messages = conversation();
+  const stats = inspect(messages);
 
   const blocked = inspect(
     messages,
