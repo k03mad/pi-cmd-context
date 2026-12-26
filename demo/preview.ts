@@ -1,7 +1,7 @@
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
-import {add, entry} from '../app/context.ts';
-import panel from '../app/panel.ts';
+import {add, entry} from '../app/lib/context.ts';
+import panel from '../app/lib/panel.ts';
 
 const root = entry('Context');
 add(root, 36_680, 'Tool results', 'read', '#3 · src/auth/session.ts');

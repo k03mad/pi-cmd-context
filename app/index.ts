@@ -1,7 +1,7 @@
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
-import {inspectContext} from './app/context.ts';
-import contextPanel, {format, visibleRows} from './app/panel.ts';
+import {inspectContext} from './lib/context.ts';
+import contextPanel, {format, visibleRows} from './lib/panel.ts';
 
 export default (pi: ExtensionAPI): void => {
   pi.registerCommand('context', {
